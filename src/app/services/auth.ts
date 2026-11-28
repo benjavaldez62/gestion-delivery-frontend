@@ -23,7 +23,6 @@ export interface PerfilUsuario {
 
 export interface DatosPerfil {
     name: string;
-    email: string;
     telefono: string | null;
     direccion: string | null;
 }

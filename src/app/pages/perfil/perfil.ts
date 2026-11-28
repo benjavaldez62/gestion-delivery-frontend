@@ -22,7 +22,7 @@ export class Perfil implements OnInit {
   readonly mensaje = signal('');
   readonly formulario = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(25), Validators.pattern(/\S/)]],
-    email: ['', [Validators.required, Validators.email, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/), Validators.maxLength(255)]],
+    email: [{ value: '', disabled: true }],
     telefono: ['', [Validators.pattern(/^\+?[0-9]{1,25}$/)]],
     direccion: ['', [Validators.maxLength(25), Validators.pattern(/\S/)]],
   });
@@ -65,7 +65,6 @@ export class Perfil implements OnInit {
     this.guardando.set(true);
     this.auth.actualizarPerfil({
       name: valores.name.trim(),
-      email: valores.email.trim(),
       telefono: valores.telefono.trim() || null,
       direccion: valores.direccion.trim() || null,
     }).pipe(finalize(() => this.guardando.set(false))).subscribe({
