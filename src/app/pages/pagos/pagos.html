@@ -48,7 +48,7 @@
       @if (errorEnvios) { <div class="payments-alert" role="alert">{{ errorEnvios }}</div> }
       @if (cargandoEnvios) { <p class="payments-message" role="status">Cargando envíos...</p> }
       @if (resumenEnvios; as envios) {
-        <p class="payments-message"><strong>Total de envíos calculables: {{ envios.total_envios | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong> · {{ envios.fecha }}</p>
+        <p class="payments-message"><strong>Total de envíos calculables: {{ envios.total_envios | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong> · {{ fechaCalendario(envios.fecha) }}</p>
         @for (repartidor of envios.repartidores; track repartidor.id) {
           <div class="delivery-group">
             <div class="delivery-group-heading"><strong>{{ repartidor.nombre }}</strong><strong>{{ repartidor.total | currency:'ARS':'symbol-narrow':'1.2-2' }}</strong></div>
@@ -156,7 +156,15 @@
                     [class.status-pending]="pago.estado_pago.nombre.trim().toLocaleLowerCase() === 'pendiente'"
                     [class.status-failed]="pago.estado_pago.nombre.trim().toLocaleLowerCase() === 'fallido'">{{ pago.estado_pago.nombre }}</span></td>
                   <td class="payment-total">{{ pago.monto | currency:'ARS':'symbol-narrow':'1.2-2' }}</td>
-                  <td>{{ pago.fecha_pago ? (pago.fecha_pago.slice(0, 10) | date:'dd/MM/yyyy') : 'Pendiente' }}</td>
+                  <td>
+                    @if (pago.pagado_en) {
+                      {{ pago.pagado_en | date:'dd/MM/yyyy HH:mm':'America/Argentina/Buenos_Aires' }}
+                    } @else if (pago.fecha_pago) {
+                      {{ fechaCalendario(pago.fecha_pago) }} <span class="muted">(hora no registrada)</span>
+                    } @else {
+                      Pendiente
+                    }
+                  </td>
                   <td>
                     @for (comprobante of pago.comprobantes; track comprobante.id) {
                       <div class="receipt">{{ comprobante.tipo_comprobante }}:

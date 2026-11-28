@@ -1,8 +1,13 @@
+import { registerLocaleData } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import localeEsAr from '@angular/common/locales/es-AR';
+import { LOCALE_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { apiUrl } from '../../config/api';
 import { Pagos } from './pagos';
+
+registerLocaleData(localeEsAr);
 
 describe('Pagos', () => {
   let fixture: ComponentFixture<Pagos>;
@@ -12,7 +17,11 @@ describe('Pagos', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Pagos],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: LOCALE_ID, useValue: 'es-AR' },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(Pagos);
     component = fixture.componentInstance;
@@ -36,10 +45,16 @@ describe('Pagos', () => {
     ] });
     http.expectOne(`${apiUrl}/estado-pagos`).flush({ estadoPagos: [{ id: 1, nombre: 'Pendiente' }, { id: 2, nombre: 'Fallido' }] });
     http.expectOne(`${apiUrl}/pagos`).flush({ pagos: [{
-      id: 4, pedido_id: 8, monto: 2500, fecha_pago: '2026-03-15T00:00:00.000000Z', referencia: null,
+      id: 4, pedido_id: 8, monto: 2500, fecha_pago: null, pagado_en: null, referencia: null,
       pedido: { cliente_id: 3, nombre_cliente: 'Ana López', usuario_cliente: 'web_351', telefono_cliente: '(351) 123-4567' },
       metodo_pago: { id: 1, nombre: 'Efectivo' }, estado_pago: { id: 1, nombre: 'Pendiente' },
       comprobantes: [{ id: 7, tipo_comprobante: 'Ticket no fiscal', numero_comprobante: 'T-007', titular: 'Cliente' }],
+    }, {
+      id: 5, pedido_id: 9, monto: 1000, fecha_pago: '2026-03-15T00:00:00.000000Z',
+      pagado_en: '2026-03-16T02:23:51.000000Z', referencia: null,
+      pedido: { cliente_id: null, nombre_cliente: 'Cliente de prueba', usuario_cliente: null, telefono_cliente: null },
+      metodo_pago: { id: 1, nombre: 'Efectivo' }, estado_pago: { id: 3, nombre: 'Pagado' },
+      comprobantes: [],
     }] });
     fixture.detectChanges();
   });
@@ -54,17 +69,18 @@ describe('Pagos', () => {
     expect(texto).toContain('Ana López');
     expect(texto).toContain('(351) 123-4567');
     expect(texto).toContain('Cliente #3');
-    expect(texto).toContain('$100.25');
-    expect(texto).toContain('$300.75');
+    expect(texto).toContain('$ 100,25');
+    expect(texto).toContain('$ 300,75');
     expect(texto).not.toContain('America/Argentina/Buenos_Aires');
     expect(texto).toContain('15/03/2026');
+    expect(texto).toContain('15/03/2026 23:23');
     expect(texto).not.toContain('Los cobros anteriores al cambio pueden conservar fecha UTC');
-    expect(texto).toContain('Total de envíos calculables: $250.00');
-    expect(texto).toContain('2026-03-15');
+    expect(texto).toContain('Total de envíos calculables: $ 250,00');
+    expect(texto).not.toContain(' · 2026-03-15');
     expect(texto).toContain('Envíos cobrados por repartidor');
     expect(texto).toContain('Ana');
     expect(texto).toContain('Pedido #8');
-    expect(texto).toContain('$250.00');
+    expect(texto).toContain('$ 250,00');
     expect(texto).toContain('Pedido #9: Falta el subtotal.');
     expect(texto).toContain('No registra pagos al repartidor');
     const metodos = (fixture.nativeElement as HTMLElement).querySelectorAll('.method-item');
@@ -77,6 +93,12 @@ describe('Pagos', () => {
     expect(texto).not.toContain('Marcar Pendiente');
     expect(texto).not.toContain('Anular');
     expect((fixture.nativeElement as HTMLElement).querySelector('#nuevo-pedido')).toBeNull();
+  });
+
+  it('indica cuando la hora de un cobro histórico no está registrada', () => {
+    component.pagos[1].pagado_en = null;
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('15/03/2026 (hora no registrada)');
   });
 
   it('filtra pagos y muestra vacío ante un 404 de listado', () => {

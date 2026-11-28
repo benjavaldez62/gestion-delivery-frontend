@@ -95,6 +95,11 @@ export class Pagos implements OnInit {
     return metodo.nombre.trim().toLocaleLowerCase() === 'efectivo';
   }
 
+  fechaCalendario(fecha: string): string {
+    const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(fecha);
+    return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : fecha;
+  }
+
   verTicket(id: number, numero: string): void {
     this.numeroTicket = numero;
     this.contenidoTicket = null;
