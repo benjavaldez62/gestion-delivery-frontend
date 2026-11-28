@@ -49,7 +49,7 @@ Ubicación: `src/app/pages/login/`, `src/app/pages/recuperacion/`, `src/app/page
 - **Google Sign-In:** Integrado en `/login` usando `googleClientId` (`src/app/config/api.ts`). Requiere tener el origen local o productivo autorizado en Google Cloud Console y `GOOGLE_CLIENT_ID` configurado en el backend.
 - **Interceptor HTTP (`authInterceptor`):** Inyecta el Bearer Token en peticiones hacia `apiUrl` (`config/api.ts`), excluye `/login` y `/auth/google`, y ante una respuesta `401` limpia la sesión y redirige a `/login`.
 - **Recuperación de contraseña:** Desde `/login`, `/recuperar-contrasena` envía `POST /api/forgot-password` distinguiendo correos del dominio `test.com` (instruye contactar al administrador), cuenta inexistente, inactiva o fallo SMTP. `/restablecer-contrasena` lee token y correo desde el fragmento de la URL, limpia la barra de direcciones, valida nueva contraseña local (sin modificar cuentas de Google) y cierra la sesión local tras guardar.
-- **Perfil (`/perfil`):** Permite al usuario autenticado actualizar su nombre, correo, teléfono y dirección (`PUT /api/profile`), reflejando el nuevo nombre de inmediato en el encabezado.
+- **Perfil (`/perfil`):** Permite al usuario autenticado actualizar su nombre, teléfono y dirección (`PUT /api/profile`). El correo se muestra en modo solo lectura porque identifica la cuenta, y no se envía al actualizar el perfil. El nuevo nombre se refleja de inmediato en el encabezado.
 
 ### 2.5. Panel Administrativo y Tableros Operativos
 - **Dashboard (`/dashboard`):** Indicadores clave, equipo disponible, alertas de pedidos sin asignar y gráficos de distribución por estado y método de pago con selector de período (`Hoy`, `7 días`, `30 días`, `Todo`).

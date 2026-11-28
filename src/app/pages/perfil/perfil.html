@@ -22,10 +22,8 @@
         </div>
         <div class="mb-3">
           <label for="profile-email" class="form-label">Correo electrónico</label>
-          <input id="profile-email" type="email" class="form-control" formControlName="email" autocomplete="email" maxlength="255">
-          @if (formulario.controls.email.invalid && formulario.controls.email.touched) {
-            <small class="text-danger">Ingresá un correo válido, por ejemplo nombre@dominio.com.</small>
-          }
+          <input id="profile-email" type="email" class="form-control" formControlName="email" autocomplete="email" maxlength="255" readonly>
+          <small class="form-text text-muted">El correo electrónico identifica tu cuenta y no puede modificarse desde el perfil.</small>
         </div>
         <div class="mb-3">
           <label for="profile-phone" class="form-label">Teléfono</label>
