@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart';
 import { CartItem } from '../../models/cart';
-import { MenuAdditional, supportsAdditionals } from '../../models/menu';
+import { MenuAdditional } from '../../models/menu';
 import { MenuService } from '../../services/menu';
 
 @Component({
@@ -19,6 +19,8 @@ export class Carrito {
 
   readonly editingItem = signal<CartItem | null>(null);
   readonly availableAdditionals = signal<MenuAdditional[]>([]);
+  readonly additionalsByCategory = signal<Record<number, MenuAdditional[]>>({});
+  readonly additionalsErrorsByCategory = signal<Record<number, string>>({});
   readonly selectedAdditionalIds = signal<number[]>([]);
   readonly additionalsLoading = signal(false);
   readonly additionalsError = signal('');
@@ -27,8 +29,34 @@ export class Carrito {
     return this.availableAdditionals().filter((additional) => selectedIds.includes(additional.id));
   });
 
+  private readonly requestedCategoryIds = new Set<number>();
+
+  constructor() {
+    effect(() => {
+      const categoryIds = new Set(
+        this.cart.items()
+          .map((item) => item.categoriaId)
+          .filter((categoryId): categoryId is number => categoryId !== undefined),
+      );
+
+      for (const categoryId of categoryIds) {
+        if (this.requestedCategoryIds.has(categoryId)) {
+          continue;
+        }
+
+        this.requestedCategoryIds.add(categoryId);
+        this.cargarAdicionalesPorCategoria(categoryId);
+      }
+    });
+  }
+
   puedeEditarAdicionales(item: CartItem): boolean {
-    return supportsAdditionals(item.categoriaNombre) && item.categoriaId !== undefined;
+    return item.categoriaId !== undefined &&
+      (this.additionalsByCategory()[item.categoriaId]?.length ?? 0) > 0;
+  }
+
+  errorDeAdicionales(item: CartItem): string {
+    return item.categoriaId === undefined ? '' : this.additionalsErrorsByCategory()[item.categoriaId] ?? '';
   }
 
   editarAdicionales(item: CartItem): void {
@@ -37,22 +65,10 @@ export class Carrito {
     }
 
     this.editingItem.set(item);
-    this.availableAdditionals.set([]);
+    this.availableAdditionals.set(this.additionalsByCategory()[item.categoriaId] ?? []);
     this.selectedAdditionalIds.set(item.adicionales.map((adicional) => adicional.id));
     this.additionalsError.set('');
-    this.additionalsLoading.set(true);
-
-    this.menuService.getAdditionals(item.categoriaId).subscribe({
-      next: (additionals) => {
-        this.availableAdditionals.set(additionals.filter((adicional) => adicional.activo));
-        this.additionalsLoading.set(false);
-      },
-      error: (error: unknown) => {
-        console.error('Error al cargar adicionales para editar el carrito:', error);
-        this.additionalsError.set('No se pudieron cargar los adicionales. Intenta nuevamente.');
-        this.additionalsLoading.set(false);
-      },
-    });
+    this.additionalsLoading.set(false);
   }
 
   toggleAdicional(adicionalId: number): void {
@@ -85,11 +101,47 @@ export class Carrito {
     this.additionalsLoading.set(false);
   }
 
-  reintentarCargaAdicionales(): void {
-    const item = this.editingItem();
-    if (item) {
-      this.editarAdicionales(item);
+  reintentarCargaAdicionales(item: CartItem | null = this.editingItem()): void {
+    if (item?.categoriaId !== undefined) {
+      this.cargarAdicionalesPorCategoria(item.categoriaId);
     }
+  }
+
+  private cargarAdicionalesPorCategoria(categoryId: number): void {
+    this.menuService.getAdditionals(categoryId).subscribe({
+      next: (additionals) => {
+        const activeAdditionals = additionals.filter((adicional) => adicional.activo);
+        this.additionalsByCategory.update((current) => ({
+          ...current,
+          [categoryId]: activeAdditionals,
+        }));
+        this.actualizarErrorDeAdicionales(categoryId, '');
+        if (this.editingItem()?.categoriaId === categoryId) {
+          this.availableAdditionals.set(activeAdditionals);
+          this.additionalsError.set('');
+        }
+      },
+      error: (error: unknown) => {
+        console.error(`Error al cargar adicionales de la categoría ${categoryId}:`, error);
+        const message = 'No se pudieron cargar los adicionales. Intenta nuevamente.';
+        this.actualizarErrorDeAdicionales(categoryId, message);
+        if (this.editingItem()?.categoriaId === categoryId) {
+          this.additionalsError.set(message);
+        }
+      },
+    });
+  }
+
+  private actualizarErrorDeAdicionales(categoryId: number, message: string): void {
+    this.additionalsErrorsByCategory.update((current) => {
+      const updated = { ...current };
+      if (message) {
+        updated[categoryId] = message;
+      } else {
+        delete updated[categoryId];
+      }
+      return updated;
+    });
   }
 
   increment(idTemporal: string): void {

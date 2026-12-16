@@ -1,17 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { Carrito } from './carrito';
 import { CartService } from '../../services/cart';
+import { MenuAdditional } from '../../models/menu';
 import { MenuService } from '../../services/menu';
 
 describe('Carrito Page', () => {
   let component: Carrito;
   let fixture: ComponentFixture<Carrito>;
   let cartService: CartService;
+  let getAdditionals: (categoryId: number) => Observable<MenuAdditional[]>;
 
   beforeEach(async () => {
     localStorage.clear();
+    getAdditionals = (categoryId) => of(categoryId === 4 ? [
+      { id: 1, categoria_id: 4, nombre: 'Cheddar', descripcion: null, precio: 500, activo: true },
+      { id: 2, categoria_id: 4, nombre: 'Panceta', descripcion: null, precio: 700, activo: true },
+      { id: 3, categoria_id: 4, nombre: 'Huevo', descripcion: null, precio: 300, activo: true },
+    ] : []);
     await TestBed.configureTestingModule({
       imports: [Carrito],
       providers: [
@@ -19,11 +26,7 @@ describe('Carrito Page', () => {
         {
           provide: MenuService,
           useValue: {
-            getAdditionals: () => of([
-              { id: 1, categoria_id: 4, nombre: 'Cheddar', descripcion: null, precio: 500, activo: true },
-              { id: 2, categoria_id: 4, nombre: 'Panceta', descripcion: null, precio: 700, activo: true },
-              { id: 3, categoria_id: 4, nombre: 'Huevo', descripcion: null, precio: 300, activo: true },
-            ]),
+            getAdditionals: (categoryId: number) => getAdditionals(categoryId),
           },
         },
       ],
@@ -100,17 +103,18 @@ describe('Carrito Page', () => {
     expect(cartService.items().length).toBe(0);
   });
 
-  it('debe permitir editar hasta dos adicionales del producto desde el carrito', () => {
+  it('debe permitir editar adicionales por ID aunque la categoría no esté predefinida', async () => {
     cartService.addItem({
       productoId: 10,
       nombre: 'Burger Artesanal',
       precioUnitario: 1200,
       cantidad: 2,
       categoriaId: 4,
-      categoriaNombre: 'Hamburguesas',
+      categoriaNombre: 'Empanadas',
       adicionales: [{ id: 1, nombre: 'Cheddar', precio: 500 }],
     });
     fixture.detectChanges();
+    await fixture.whenStable();
 
     component.editarAdicionales(cartService.items()[0]);
     component.toggleAdicional(1);
@@ -123,5 +127,57 @@ describe('Carrito Page', () => {
     expect(cartService.items()[0].adicionales.map((adicional) => adicional.id)).toEqual([2, 3]);
     expect(cartService.items()[0].subtotal).toBe(4400);
     expect(component.editingItem()).toBeNull();
+  });
+
+  it('no ofrece editar adicionales si la categoría no tiene adicionales activos', async () => {
+    cartService.addItem({
+      productoId: 11,
+      nombre: 'Ensalada mixta',
+      precioUnitario: 900,
+      cantidad: 1,
+      categoriaId: 9,
+      categoriaNombre: 'Ensaladas',
+      adicionales: [],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(component.puedeEditarAdicionales(cartService.items()[0])).toBe(false);
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Editar adicionales');
+  });
+
+  it('muestra y permite reintentar un error al cargar adicionales del carrito', async () => {
+    let attempts = 0;
+    getAdditionals = (categoryId) => {
+      if (categoryId === 10 && attempts++ === 0) {
+        return throwError(() => new Error('API no disponible'));
+      }
+      return of([]);
+    };
+    cartService.addItem({
+      productoId: 12,
+      nombre: 'Milanesa',
+      precioUnitario: 1500,
+      cantidad: 1,
+      categoriaId: 10,
+      categoriaNombre: 'Milanesas',
+      adicionales: [],
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const item = cartService.items()[0];
+    expect(component.errorDeAdicionales(item)).toContain('No se pudieron cargar');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Reintentar');
+
+    component.reintentarCargaAdicionales(item);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(attempts).toBe(2);
+    expect(component.errorDeAdicionales(item)).toBe('');
+    expect(component.puedeEditarAdicionales(item)).toBe(false);
   });
 });

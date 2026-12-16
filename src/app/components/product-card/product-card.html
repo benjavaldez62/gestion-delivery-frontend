@@ -98,5 +98,14 @@
         }
       }
     </div>
+  } @else if (product().activo && additionalsLoading()) {
+    <p class="menu-additionals-message body-font mb-0" role="status">Cargando adicionales...</p>
+  } @else if (product().activo && additionalsError()) {
+    <div class="menu-additionals-error" role="alert">
+      <span class="body-font">{{ additionalsError() }}</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="retryAdditionals.emit()">
+        Reintentar
+      </button>
+    </div>
   }
 </article>

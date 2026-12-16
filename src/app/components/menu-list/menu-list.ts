@@ -5,7 +5,7 @@ import { Subscription } from 'rxjs';
 import { CartService } from '../../services/cart';
 import { Categoria, CategoriasService } from '../../services/categorias';
 import { MenuService } from '../../services/menu';
-import { MenuAdditional, MenuProduct, supportsAdditionals } from '../../models/menu';
+import { MenuAdditional, MenuProduct } from '../../models/menu';
 import { ProductCardComponent } from '../product-card/product-card';
 import { ignorar404Vacio } from '../../utils/http-404';
 
@@ -59,6 +59,8 @@ export class MenuListComponent implements OnInit, OnDestroy {
   readonly error = signal('');
   readonly expandedProductId = signal<number | null>(null);
   readonly additionals = signal<MenuAdditional[]>([]);
+  readonly additionalsByCategory = signal<Record<number, MenuAdditional[]>>({});
+  readonly additionalsErrorsByCategory = signal<Record<number, string>>({});
   readonly additionalsLoading = signal(false);
   readonly additionalsError = signal('');
   readonly selectedAdditionalIds = signal<number[]>([]);
@@ -86,6 +88,7 @@ export class MenuListComponent implements OnInit, OnDestroy {
     this.menuService.getProducts().subscribe({
       next: (products) => {
         this.products.set(products);
+        this.cargarAdicionalesPorCategoria(products);
         this.loading.set(false);
       },
       error: (error: unknown) => {
@@ -143,15 +146,18 @@ export class MenuListComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (!product.activo || !supportsAdditionals(product.categoria?.nombre) || !product.categoria?.id) {
+    const categoryId = product.categoria?.id;
+    if (!product.activo || categoryId === undefined) {
       return;
     }
 
     this.expandedProductId.set(product.id);
     this.selectedAdditionalIds.set([]);
-    this.additionals.set([]);
+    this.additionals.set(this.additionalsByCategory()[categoryId] ?? []);
     this.additionalsError.set('');
-    this.cargarAdicionales(product.categoria.id);
+    if (this.additionalsByCategory()[categoryId] === undefined) {
+      this.cargarAdicionales(categoryId);
+    }
   }
 
   quantityFor(productId: number): number {
@@ -159,7 +165,13 @@ export class MenuListComponent implements OnInit, OnDestroy {
   }
 
   permiteAdicionales(product: MenuProduct): boolean {
-    return supportsAdditionals(product.categoria?.nombre);
+    const categoryId = product.categoria?.id;
+    return categoryId !== undefined && (this.additionalsByCategory()[categoryId]?.length ?? 0) > 0;
+  }
+
+  errorDeAdicionales(product: MenuProduct): string {
+    const categoryId = product.categoria?.id;
+    return categoryId === undefined ? '' : this.additionalsErrorsByCategory()[categoryId] ?? '';
   }
 
   changeQuantity(productId: number, delta: number): void {
@@ -200,8 +212,10 @@ export class MenuListComponent implements OnInit, OnDestroy {
   }
 
   reintentarAdicionales(product: MenuProduct): void {
-    if (product.categoria?.id && this.expandedProductId() === product.id) {
-      this.cargarAdicionales(product.categoria.id);
+    const categoryId = product.categoria?.id;
+    if (categoryId !== undefined) {
+      this.expandedProductId.set(product.id);
+      this.cargarAdicionales(categoryId);
     }
   }
 
@@ -221,19 +235,69 @@ export class MenuListComponent implements OnInit, OnDestroy {
     const requestId = ++this.additionalsRequestId;
     this.additionalsLoading.set(true);
     this.additionalsError.set('');
+    this.actualizarErrorDeAdicionales(categoryId, '');
     this.menuService.getAdditionals(categoryId).subscribe({
       next: (additionals) => {
         if (requestId !== this.additionalsRequestId) return;
+        const activeAdditionals = additionals.filter((additional) => additional.activo);
+        this.additionalsByCategory.update((current) => ({
+          ...current,
+          [categoryId]: activeAdditionals,
+        }));
         this.additionalsLoading.set(false);
-        this.additionals.set(additionals.filter((additional) => additional.activo));
+        this.additionals.set(activeAdditionals);
       },
       error: (error: unknown) => {
         if (requestId !== this.additionalsRequestId) return;
         console.error('Error al obtener adicionales del menú:', error);
         this.additionalsLoading.set(false);
         this.additionals.set([]);
-        this.additionalsError.set('No se pudieron cargar los adicionales. Puedes agregar el producto sin adicionales o reintentar.');
+        const message = 'No se pudieron cargar los adicionales. Puedes agregar el producto sin adicionales o reintentar.';
+        this.additionalsError.set(message);
+        this.actualizarErrorDeAdicionales(categoryId, message);
       },
+    });
+  }
+
+  private cargarAdicionalesPorCategoria(products: MenuProduct[]): void {
+    const categoryIds = new Set(
+      products
+        .map((product) => product.categoria?.id)
+        .filter((categoryId): categoryId is number => categoryId !== undefined),
+    );
+
+    for (const categoryId of categoryIds) {
+      if (this.additionalsByCategory()[categoryId] !== undefined) {
+        continue;
+      }
+
+      this.menuService.getAdditionals(categoryId).subscribe({
+        next: (additionals) => {
+          this.additionalsByCategory.update((current) => ({
+            ...current,
+            [categoryId]: additionals.filter((additional) => additional.activo),
+          }));
+        },
+        error: (error: unknown) => {
+          console.error(`Error al obtener adicionales de la categoría ${categoryId}:`, error);
+          this.actualizarErrorDeAdicionales(
+            categoryId,
+            'No se pudieron cargar los adicionales. Intenta nuevamente.',
+          );
+        },
+      });
+    }
+  }
+
+  private actualizarErrorDeAdicionales(categoryId: number, message: string): void {
+    this.additionalsErrorsByCategory.update((current) => {
+      const updated = { ...current };
+      if (message) {
+        updated[categoryId] = message;
+      } else {
+        delete updated[categoryId];
+      }
+      return updated;
     });
   }
 
