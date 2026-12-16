@@ -294,13 +294,23 @@ describe('MenuListComponent', () => {
     vi.spyOn(menuService, 'getAdditionals').mockReturnValue(
       throwError(() => new Error('No se pudo cargar'))
     );
+    const empanada = {
+      ...product,
+      id: 8,
+      nombre: 'Empanada de carne',
+      categoria: { id: 8, nombre: 'Empanadas' },
+    };
+    component.products.set([empanada]);
 
-    component.toggleAdditionals(product, true);
+    component.toggleAdditionals(empanada, true);
+    fixture.detectChanges();
 
     expect(component.additionalsError()).toContain('Puedes agregar el producto sin adicionales');
     expect(component.additionalsLoading()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.menu-additionals-error')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.menu-additionals-section')).toBeNull();
 
-    component.solicitarAgregar(product, 1);
+    component.solicitarAgregar(empanada, 1);
 
     expect(cart.items()).toHaveLength(1);
     expect(cart.items()[0].cantidad).toBe(1);
@@ -324,23 +334,35 @@ describe('MenuListComponent', () => {
     expect(component.successMessage()).toBe('4 Pizza muzzarella agregados correctamente');
   });
 
-  it('agrega directamente productos de categorías que no permiten adicionales', () => {
+  it('carga adicionales para categorías fuera de la lista fija según el ID de la categoría', () => {
     const component = fixture.componentInstance;
     component.mostrarTodosLosProductos();
     const empanada: MenuProduct = {
       ...product,
       id: 8,
       nombre: 'Empanada de carne',
-      categoria: { id: 2, nombre: 'Empanadas' },
+      categoria: { id: 3, nombre: 'Empanadas' },
     };
     const getAdditionals = vi.spyOn(menuService, 'getAdditionals');
+    const empanadaAdditional: MenuAdditional = {
+      id: 4,
+      categoria_id: 3,
+      nombre: 'Salsa picante',
+      descripcion: null,
+      precio: 100,
+      activo: true,
+    };
+    getAdditionals.mockImplementation((categoryId) =>
+      of(categoryId === 3 ? [empanadaAdditional] : [])
+    );
+    component.products.set([empanada]);
 
-    component.solicitarAgregar(empanada, 1);
+    component.toggleAdditionals(empanada, true);
+    fixture.detectChanges();
 
-    expect(getAdditionals).not.toHaveBeenCalled();
-    expect(cart.items()).toHaveLength(1);
-    expect(cart.items()[0].categoriaNombre).toBe('Empanadas');
-    expect(component.expandedProductId()).toBeNull();
+    expect(getAdditionals).toHaveBeenCalledWith(3);
+    expect(component.permiteAdicionales(empanada)).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Salsa picante');
   });
 
   it('no agrega productos agotados ni solicita sus adicionales', () => {
@@ -355,15 +377,20 @@ describe('MenuListComponent', () => {
     expect(getAdditionals).not.toHaveBeenCalled();
   });
 
-  it('habilita adicionales aunque la categoría Sándwiches tenga tilde', () => {
+  it('no muestra la sección cuando la categoría no tiene adicionales activos', () => {
     const component = fixture.componentInstance;
-    const sandwich: MenuProduct = {
+    const ensalada: MenuProduct = {
       ...product,
       id: 15,
-      nombre: 'Sándwich de milanesa',
-      categoria: { id: 4, nombre: 'Sándwiches' },
+      nombre: 'Ensalada mixta',
+      categoria: { id: 9, nombre: 'Ensaladas' },
     };
+    vi.spyOn(menuService, 'getAdditionals').mockReturnValue(of([]));
+    component.products.set([ensalada]);
+    component.toggleAdditionals(ensalada, true);
+    fixture.detectChanges();
 
-    expect(component.permiteAdicionales(sandwich)).toBe(true);
+    expect(component.permiteAdicionales(ensalada)).toBe(false);
+    expect(fixture.nativeElement.querySelector('.menu-additionals-section')).toBeNull();
   });
 });
