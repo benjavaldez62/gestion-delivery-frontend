@@ -621,31 +621,31 @@ h1, h2, h3, h4, h5, h6 {
     padding: 24px 16px 36px !important;
   }
 
-  .dash-header {
+  .dash-page .dash-header {
     align-items: flex-start !important;
     flex-direction: column !important;
   }
 
-  .dash-actions {
+  .dash-page .dash-actions {
     width: 100% !important;
   }
 
-  .period-segmented {
+  .dash-page .period-segmented {
     flex: 1 !important;
   }
 
-  .period-btn {
+  .dash-page .period-btn {
     flex: 1 !important;
     padding: 0 6px !important;
   }
 
-  .mid-grid,
-  .summary-grid {
+  .dash-page .mid-grid,
+  .dash-page .summary-grid {
     grid-template-columns: 1fr !important;
     gap: 16px !important;
   }
 
-  .panel-head {
+  .dash-page .panel-head {
     align-items: flex-start !important;
     flex-direction: column !important;
   }
