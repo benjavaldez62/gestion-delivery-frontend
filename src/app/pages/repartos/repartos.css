@@ -268,3 +268,66 @@
     width: 100%;
   }
 }
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .delivery-page {
+    padding: 2rem 1.5rem;
+  }
+
+  .delivery-heading {
+    margin-bottom: 1.5rem;
+  }
+
+  .delivery-heading h1 {
+    font-size: 2rem;
+  }
+
+  .kanban-board {
+    gap: 1rem;
+  }
+
+  .column-cards {
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+
+  .order-card {
+    padding: 0.85rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .delivery-heading {
+    margin-bottom: 2.25rem;
+  }
+
+  .kanban-board {
+    gap: 1.5rem;
+  }
+
+  .column-cards {
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .order-card {
+    padding: 1.15rem;
+  }
+
+  .order-card-top h3 {
+    font-size: 1.15rem;
+  }
+
+  .delivery-address {
+    font-size: 1rem;
+  }
+
+  .order-totals > div,
+  .payment-status-row {
+    font-size: 0.9rem;
+  }
+
+  .move-button {
+    padding: 0.7rem 0.85rem;
+  }
+}

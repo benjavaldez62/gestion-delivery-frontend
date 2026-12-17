@@ -213,3 +213,108 @@ summary.me-border {
   color: #fff;
   background-color: #ff0000;
 }
+
+@media (max-width: 991.98px) {
+  .mozzo-header .container-fluid {
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .mozzo-header .navbar {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .mozzo-header .navbar-brand {
+    margin-right: 0;
+    font-size: 1.25rem !important;
+  }
+
+  .mozzo-brand-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .navbar-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.3rem 0.5rem !important;
+    margin-top: 0.75rem !important;
+  }
+
+  .mozzo-nav-link {
+    padding: 0.35rem 0.45rem !important;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .mozzo-cart-btn,
+  .mozzo-header .btn-outline-light {
+    padding: 0.4rem 0.7rem !important;
+    font-size: 0.9rem;
+  }
+
+  .profile-menu-toggle {
+    max-width: 180px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .mozzo-cart-dropdown {
+    width: min(320px, calc(100vw - 2rem));
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .mozzo-header .container-fluid {
+    margin-right: 1.25rem !important;
+    margin-left: 1.25rem !important;
+  }
+
+  .navbar-nav {
+    gap: 0.6rem !important;
+  }
+
+  .mozzo-nav-link {
+    padding-right: 0.35rem !important;
+    padding-left: 0.35rem !important;
+    font-size: 0.85rem;
+  }
+
+  .mozzo-cart-btn,
+  .mozzo-header .btn-outline-light {
+    padding: 0.4rem 0.65rem !important;
+    font-size: 0.85rem;
+  }
+
+  .profile-menu-toggle {
+    max-width: 170px;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .mozzo-header .container-fluid {
+    max-width: 1800px;
+    margin-right: auto !important;
+    margin-left: auto !important;
+    padding-right: 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .navbar-nav {
+    gap: 0.9rem !important;
+  }
+
+  .mozzo-nav-link {
+    font-size: 1rem;
+  }
+
+  .profile-menu-toggle {
+    max-width: 260px;
+  }
+}

@@ -535,3 +535,118 @@ h1, h2, h3, h4, h5, h6 {
     min-height: 170px;
   }
 }
+
+@media (max-width: 991.98px) {
+  .container.py-4 > .d-flex.justify-content-between.align-items-center {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .container.py-4 > .d-flex.justify-content-between.align-items-center h1 {
+    font-size: 1.75rem;
+  }
+
+  .container.py-4 .container-cards {
+    gap: 1rem;
+  }
+
+  .container.py-4 .container-cards > .card {
+    flex-basis: 320px;
+  }
+
+  .container.py-4 .filtro-box {
+    align-items: stretch !important;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .container.py-4 .filtro-box > div {
+    width: 100%;
+    margin-left: 0 !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .container.py-4 {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+
+  .container.py-4 > .d-flex.justify-content-between.align-items-center {
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+
+  .container.py-4 > .d-flex.justify-content-between.align-items-center > button {
+    width: 100%;
+  }
+
+  .container.py-4 .filtro-box {
+    padding: 0.75rem !important;
+  }
+
+  .container.py-4 .filtro-box > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .container.py-4 .container-cards {
+    flex-direction: column;
+  }
+
+  .container.py-4 .container-cards > .card {
+    width: 100%;
+    flex-basis: auto;
+  }
+
+  .container.py-4 .table {
+    min-width: 640px;
+    font-size: 0.875rem;
+  }
+
+  .container.py-4 .table > :not(caption) > * > * {
+    padding: 0.5rem;
+  }
+
+  .container.py-4 .table-responsive .btn {
+    margin-right: 0.5rem !important;
+  }
+
+  .container.py-4 .table-responsive .btn:last-child {
+    margin-right: 0 !important;
+  }
+
+  .dash-page {
+    padding: 24px 16px 36px !important;
+  }
+
+  .dash-header {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .dash-actions {
+    width: 100% !important;
+  }
+
+  .period-segmented {
+    flex: 1 !important;
+  }
+
+  .period-btn {
+    flex: 1 !important;
+    padding: 0 6px !important;
+  }
+
+  .mid-grid,
+  .summary-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  .panel-head {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+}
