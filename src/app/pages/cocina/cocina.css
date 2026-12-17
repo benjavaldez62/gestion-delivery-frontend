@@ -227,3 +227,62 @@
     width: 100%;
   }
 }
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .kitchen-page {
+    padding: 2rem 1.5rem;
+  }
+
+  .kitchen-heading {
+    margin-bottom: 1.5rem;
+  }
+
+  .kitchen-heading h1 {
+    font-size: 2rem;
+  }
+
+  .kanban-board {
+    gap: 1rem;
+  }
+
+  .column-cards {
+    gap: 0.7rem;
+    padding: 0.7rem;
+  }
+
+  .order-card {
+    padding: 0.85rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .kitchen-heading {
+    margin-bottom: 2.25rem;
+  }
+
+  .kanban-board {
+    gap: 1.5rem;
+  }
+
+  .column-cards {
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .order-card {
+    padding: 1.15rem;
+  }
+
+  .order-number {
+    font-size: 1.15rem;
+  }
+
+  .customer-name,
+  .order-items li {
+    font-size: 1rem;
+  }
+
+  .move-button {
+    padding: 0.65rem 0.85rem;
+  }
+}

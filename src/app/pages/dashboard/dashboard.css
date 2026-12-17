@@ -4,7 +4,7 @@
 .dash-container { max-width: 1120px; margin: 0 auto; gap: 24px; }
 .dash-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .dash-heading, .panel-head-titles, .order-info { gap: 4px; }
-.dash-date, .kpi-sub, .panel-subtitle, .order-missing, .payment-meta, .staff-role { font-size: 13px; color: var(--ink-muted); }
+.dash-date, .kpi-sub, .panel-subtitle, .order-missing, .payment-meta, .staff-role, .dash-loading, .empty-state { font-size: 13px; color: var(--ink-muted); }
 .dash-heading h1 { margin: 0; color: var(--header); font-family: 'Outfit', sans-serif; font-size: 28px; font-weight: 600; letter-spacing: -.025em; }
 .dash-actions, .order-info-top, .kpi-progress-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .period-segmented { display: flex; background: #EFEDE8; border-radius: 12px; padding: 4px; gap: 2px; }
@@ -14,7 +14,7 @@
 .period-btn:focus-visible, .btn-icon-refresh:focus-visible, .link-action:focus-visible, .btn-assign:focus-visible { outline: 2px solid var(--theme); outline-offset: 3px; }
 .btn-icon-refresh:disabled { opacity: .55; cursor: not-allowed; }
 .dash-alert { padding: 14px 18px; border-radius: 12px; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; font-size: 13px; font-weight: 600; }
-.dash-loading, .empty-state { margin: 16px 0; font-size: 13px; color: var(--ink-muted); }
+.dash-loading, .empty-state { margin: 16px 0; }
 .surface-card { background: #fff; border: 1px solid var(--surface-border); border-radius: 16px; padding: 20px; }
 .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .kpi-card { gap: 10px; }
@@ -68,3 +68,25 @@
 .payment-item { gap: 8px; }
 .payment-track { height: 8px; }
 .payment-fill { background: #44403C; }
+
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .dash-page {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .dash-container {
+    max-width: 1200px;
+    gap: 20px;
+  }
+
+  .kpi-grid {
+    gap: 12px;
+  }
+
+  .surface-card {
+    padding: 18px;
+  }
+}
+
+@media (min-width:1400px){.dash-container{max-width:1440px}}

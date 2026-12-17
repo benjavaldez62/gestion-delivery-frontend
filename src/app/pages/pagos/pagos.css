@@ -75,3 +75,42 @@
   .filters-form { grid-template-columns: 1fr; }
   .method-item { width: 100%; justify-content: space-between; }
 }
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .payments-page {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .payments-content {
+    max-width: 1200px;
+  }
+
+  .payments-card {
+    padding: 18px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .payments-content {
+    max-width: 1440px;
+    gap: 22px;
+  }
+
+  .payments-heading h1 {
+    font-size: 32px;
+  }
+
+  .payments-card {
+    padding: 24px;
+  }
+
+  .income-card strong {
+    font-size: 28px;
+  }
+
+  .payments-table th,
+  .payments-table td {
+    padding: 16px 14px;
+    font-size: 14px;
+  }
+}
