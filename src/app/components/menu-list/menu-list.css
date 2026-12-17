@@ -77,15 +77,6 @@
   position: relative;
 }
 
-@media (max-width: 575.98px) {
-  .menu-search {
-    position: static;
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 1.5rem;
-  }
-}
-
 .menu-heading h1 {
   font-size: clamp(2rem, 4vw, 3rem);
 }
@@ -225,6 +216,10 @@
   .menu-page.py-5 {
     padding-top: 1.5rem !important;
     padding-bottom: 1.5rem !important;
+  }
+
+  .menu-search {
+    margin-bottom: 1.5rem;
   }
 
   .menu-heading h1 {
