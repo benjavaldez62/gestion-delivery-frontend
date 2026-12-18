@@ -144,6 +144,22 @@
 }
 
 @media (max-width: 991px) {
+  .mozzo-hero {
+    min-height: 360px;
+  }
+
+  .mozzo-hero-subtitle {
+    font-size: clamp(1rem, 2.8vw, 1.2rem);
+  }
+
+  .mozzo-hero-title {
+    font-size: clamp(2rem, 6.5vw, 3rem);
+  }
+
+  .mozzo-hero-cta {
+    padding: 0.75rem 1.6rem;
+  }
+
   .mozzo-menu-wrap {
     padding: 32px 24px;
   }
@@ -152,5 +168,109 @@
   .mozzo-arrow-end {
     position: static;
     transform: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .mozzo-hero {
+    min-height: 330px;
+  }
+
+  .mozzo-hero-title {
+    font-size: 2rem;
+  }
+
+  .mozzo-categories-section.py-5 {
+    padding-top: 2.5rem !important;
+    padding-bottom: 2.5rem !important;
+  }
+
+  .mozzo-categories-section h2 {
+    font-size: 1.35rem !important;
+  }
+
+  .mozzo-menu-wrap {
+    padding: 1.5rem 1rem;
+    border-radius: 1.5rem;
+  }
+
+  .mozzo-card-split {
+    width: 72px;
+    height: 72px;
+  }
+
+  .mozzo-arrow-box {
+    width: 56px;
+    height: 56px;
+  }
+
+  .mozzo-slide-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mozzo-offers-section {
+    padding-bottom: 2.5rem !important;
+  }
+
+  .mozzo-offer-card {
+    min-height: 215px;
+  }
+
+  .mozzo-offer-card h3 {
+    font-size: 1.35rem !important;
+  }
+
+  .mozzo-offer-thumb {
+    max-width: 125px;
+  }
+
+  .mozzo-offer-pizza {
+    right: -20px;
+    bottom: -20px;
+    width: 140px;
+  }
+
+  .mozzo-offer-ravioles {
+    right: -60px;
+    bottom: -70px;
+    width: 170px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .mozzo-hero {
+    min-height: 540px;
+  }
+
+  .mozzo-hero-title {
+    font-size: clamp(3.75rem, 4vw, 4.5rem);
+  }
+
+  .mozzo-categories-section .container,
+  .mozzo-offers-section .container {
+    max-width: 1680px;
+  }
+
+  .mozzo-categories-section h2 {
+    font-size: 2.4rem;
+  }
+
+  .mozzo-menu-wrap {
+    padding: 52px 72px;
+  }
+
+  .mozzo-card-split {
+    width: 104px;
+    height: 104px;
+  }
+
+  .mozzo-arrow-box {
+    width: 80px;
+    height: 80px;
+  }
+
+  .mozzo-offer-card {
+    min-height: 270px;
   }
 }

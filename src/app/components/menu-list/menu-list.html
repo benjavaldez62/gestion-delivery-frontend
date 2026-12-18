@@ -101,7 +101,7 @@
                 [additionalsExpanded]="expandedProductId() === product.id"
                 [additionals]="additionals()"
                 [additionalsLoading]="expandedProductId() === product.id && additionalsLoading()"
-                [additionalsError]="additionalsError()"
+                [additionalsError]="errorDeAdicionales(product)"
                 [selectedAdditionalIds]="selectedAdditionalIds()"
                 [additionalsPrice]="expandedProductId() === product.id ? selectedAdditionalsPrice() : 0"
                 [quantity]="quantityFor(product.id)"

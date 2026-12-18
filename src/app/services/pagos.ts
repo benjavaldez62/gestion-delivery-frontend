@@ -24,6 +24,7 @@ export interface PagoAdministracion {
   } | null;
   monto: number;
   fecha_pago: string | null;
+  pagado_en: string | null;
   referencia: string | null;
   metodo_pago: CatalogoPago;
   estado_pago: CatalogoPago;

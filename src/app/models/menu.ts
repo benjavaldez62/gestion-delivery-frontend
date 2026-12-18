@@ -22,24 +22,3 @@ export interface MenuAdditional {
   precio: number;
   activo: boolean;
 }
-
-const CATEGORIES_WITH_ADDITIONALS = new Set([
-  'pizzas',
-  'hamburguesas',
-  'pastas',
-  'sandwiches',
-]);
-
-export function supportsAdditionals(categoryName: string | undefined): boolean {
-  if (categoryName === undefined) {
-    return false;
-  }
-
-  const normalized = categoryName
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase();
-
-  return CATEGORIES_WITH_ADDITIONALS.has(normalized);
-}

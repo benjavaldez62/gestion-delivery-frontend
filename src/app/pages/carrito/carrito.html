@@ -80,6 +80,17 @@
                           >
                             Editar adicionales ({{ item.adicionales.length }}/2)
                           </button>
+                        } @else if (errorDeAdicionales(item)) {
+                          <div class="alert alert-warning mt-2 mb-0" role="alert">
+                            {{ errorDeAdicionales(item) }}
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-secondary ms-2"
+                              (click)="reintentarCargaAdicionales(item)"
+                            >
+                              Reintentar
+                            </button>
+                          </div>
                         }
                       </div>
 

@@ -59,7 +59,6 @@ describe('Perfil', () => {
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({
       name: 'Nombre actualizado',
-      email: 'updated@example.com',
       telefono: '+5493455124468',
       direccion: 'Calle 123',
     });
@@ -68,7 +67,7 @@ describe('Perfil', () => {
       user: {
         id: 5,
         name: 'Nombre actualizado',
-        email: 'updated@example.com',
+        email: 'user@example.com',
         telefono: '+5493455124468',
         direccion: 'Calle 123',
       },
@@ -79,12 +78,28 @@ describe('Perfil', () => {
     expect(localStorage.getItem('nombre_usuario')).toBe('Nombre actualizado');
   });
 
-  it('no envía el formulario cuando los datos son inválidos', () => {
-    component.formulario.controls.email.setValue('correo-invalido');
+  it('muestra el correo como solo lectura y no lo incluye en la actualización', () => {
+    const pagina = fixture.nativeElement as HTMLElement;
+    const email = pagina.querySelector<HTMLInputElement>('#profile-email');
+
+    expect(component.formulario.controls.email.disabled).toBe(true);
+    expect(email?.readOnly).toBe(true);
+    expect(email?.value).toBe('user@example.com');
+
     component.guardar();
 
-    expect(component.formulario.controls.email.invalid).toBe(true);
-    http.expectNone(`${apiUrl}/profile`);
+    const request = http.expectOne(`${apiUrl}/profile`);
+    expect(request.request.body).not.toHaveProperty('email');
+    request.flush({
+      message: 'Perfil actualizado correctamente.',
+      user: {
+        id: 5,
+        name: 'Nombre anterior',
+        email: 'user@example.com',
+        telefono: null,
+        direccion: null,
+      },
+    });
   });
 
   it('valida los límites del checkout y el formato del correo antes de guardar', () => {
@@ -100,11 +115,6 @@ describe('Perfil', () => {
       component.formulario.controls.telefono.setValue(telefono);
       expect(component.formulario.controls.telefono.invalid).toBe(true);
     }
-    for (const correo of ['sin-arroba', 'usuario@', 'usuario@dominio', 'usuario @dominio.com']) {
-      component.formulario.controls.email.setValue(correo);
-      expect(component.formulario.controls.email.invalid).toBe(true);
-    }
-
     component.formulario.controls.name.setValue('N'.repeat(26));
     component.formulario.controls.direccion.setValue('D'.repeat(26));
     expect(component.formulario.controls.name.invalid).toBe(true);

@@ -20,3 +20,43 @@ button:disabled {
 .telegram-dialog {
   width: min(100%, 32rem);
 }
+
+@media (max-width: 991.98px) {
+  .checkout-page.py-4 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .checkout-page h1 {
+    font-size: 1.65rem;
+  }
+
+  .checkout-page .card {
+    padding: 1rem !important;
+  }
+
+  .checkout-page form > button[type='submit'] {
+    width: 100%;
+  }
+
+  .checkout-page form > a {
+    display: block;
+    text-align: center;
+  }
+
+  .telegram-overlay {
+    padding: 0.75rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .checkout-page > .container {
+    max-width: 1600px;
+  }
+
+  .checkout-page h1 {
+    font-size: 2.5rem;
+  }
+}

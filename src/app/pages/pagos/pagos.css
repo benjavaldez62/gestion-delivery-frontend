@@ -55,6 +55,7 @@
 .payments-table th, .payments-table td { padding: 14px 12px; border-top: 1px solid #f1efea; vertical-align: middle; font-size: 13px; }
 .payments-table th { color: var(--ink-muted); font-size: 11px; font-weight: 600; }
 .payment-id, .payment-total { font-weight: 600; font-variant-numeric: tabular-nums; }
+.search-highlight { padding: 0 2px; border-radius: 4px; background: #ffedd5; color: #9a3412; }
 .payment-status { white-space: nowrap; }
 .receipt { min-width: 180px; overflow-wrap: anywhere; }
 .receipt-link { padding: 0; border: 0; background: none; color: var(--theme); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
@@ -74,4 +75,43 @@
   .payments-card { padding: 16px; }
   .filters-form { grid-template-columns: 1fr; }
   .method-item { width: 100%; justify-content: space-between; }
+}
+@media (min-width: 992px) and (max-width: 1399.98px) {
+  .payments-page {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .payments-content {
+    max-width: 1200px;
+  }
+
+  .payments-card {
+    padding: 18px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .payments-content {
+    max-width: 1440px;
+    gap: 22px;
+  }
+
+  .payments-heading h1 {
+    font-size: 32px;
+  }
+
+  .payments-card {
+    padding: 24px;
+  }
+
+  .income-card strong {
+    font-size: 28px;
+  }
+
+  .payments-table th,
+  .payments-table td {
+    padding: 16px 14px;
+    font-size: 14px;
+  }
 }

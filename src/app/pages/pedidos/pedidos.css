@@ -235,3 +235,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .admin-orders-page {
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .orders-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1400px) {
+  .orders-content {
+    max-width: 1440px;
+  }
+
+  .orders-grid {
+    gap: 1.25rem;
+  }
+
+  .orders-heading h1 {
+    font-size: 2.75rem;
+  }
+
+  .order-card {
+    padding: 24px;
+  }
+}

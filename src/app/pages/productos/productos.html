@@ -57,13 +57,13 @@
                             <td>{{ producto.categoria?.nombre || '—' }}</td>
                             <td>${{ producto.precio | number:'1.2-2' }}</td>
                             <td>
-                                <span class="d-flex justify-content-end">
-                                    <button type="button" class="btn btn-outline-primary me-2" title="Editar producto"
+                                <span class="d-flex justify-content-end productos-activos-acciones">
+                                    <button type="button" class="btn btn-sm btn-outline-primary me-2" title="Editar producto"
                                         [attr.aria-label]="'Editar ' + producto.nombre"
                                         (click)="editarProducto(producto)">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button type="button" class="btn btn-danger" title="Desactivar producto"
+                                    <button type="button" class="btn btn-sm btn-danger" title="Desactivar producto"
                                         [attr.aria-label]="'Desactivar ' + producto.nombre"
                                         (click)="eliminarProducto(producto)">
                                         <i class="bi bi-dash-circle"></i>

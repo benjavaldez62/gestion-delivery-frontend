@@ -277,4 +277,36 @@
   .menu-product-description {
     font-size: 0.82rem;
   }
+
+  .menu-product-image-wrap {
+    width: 72px;
+    height: 72px;
+    flex-basis: 72px;
+  }
+
+  .menu-product-add {
+    min-height: 40px;
+  }
+
+  .menu-quantity-stepper button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .menu-product-card {
+    gap: 1rem;
+    padding: 1.35rem;
+  }
+
+  .menu-product-title {
+    font-size: 1.25rem;
+  }
+
+  .menu-product-image-wrap {
+    width: 104px;
+    height: 104px;
+    flex-basis: 104px;
+  }
 }
