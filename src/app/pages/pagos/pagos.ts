@@ -6,6 +6,11 @@ import { FormsModule } from '@angular/forms';
 import { Subscription, forkJoin, finalize } from 'rxjs';
 import { CatalogoPago, MetodoPagoAdministracion, PagoAdministracion, PagosService, ResumenEnvios, ResumenIngresos } from '../../services/pagos';
 
+interface SegmentoTexto {
+  texto: string;
+  resaltado: boolean;
+}
+
 @Component({
   selector: 'app-pagos',
   standalone: true,
@@ -23,6 +28,7 @@ export class Pagos implements OnInit {
   metodos: MetodoPagoAdministracion[] = [];
   estados: CatalogoPago[] = [];
   busqueda = '';
+  busquedaAplicada = '';
   estado = '';
   metodo = '';
   error = '';
@@ -81,14 +87,67 @@ export class Pagos implements OnInit {
   }
 
   buscar(): void {
+    const termino = this.busqueda.trim();
     this.error = '';
     this.cargando = true;
-    this.service.listar(this.busqueda.trim(), this.estado, this.metodo)
+    this.service.listar(termino, this.estado, this.metodo)
       .pipe(finalize(() => { this.cargando = false; this.cd.markForCheck(); }))
       .subscribe({
-        next: pagos => { this.pagos = pagos; },
-        error: (error: HttpErrorResponse) => { this.pagos = []; this.mostrarError(error, 'No se pudieron cargar los pagos.'); },
+        next: pagos => { this.pagos = pagos; this.busquedaAplicada = termino; },
+        error: (error: HttpErrorResponse) => { this.pagos = []; this.busquedaAplicada = ''; this.mostrarError(error, 'No se pudieron cargar los pagos.'); },
       });
+  }
+
+  /** Indica si el identificador de pedido coincide exactamente con la búsqueda aplicada. */
+  esPedidoResaltado(pedidoId: number): boolean {
+    return /^\d{1,18}$/.test(this.busquedaAplicada)
+      && this.busquedaAplicada.replace(/^0+(?=\d)/, '') === String(pedidoId);
+  }
+
+  /** Divide un texto en segmentos para resaltar coincidencias sin usar HTML crudo. */
+  segmentosResaltados(valor: string): SegmentoTexto[] {
+    const termino = this.busquedaAplicada;
+    if (!valor || !termino || /^\d+$/.test(termino)) {
+      return [{ texto: valor, resaltado: false }];
+    }
+    const aguja = this.normalizarTexto(termino);
+    if (!aguja) {
+      return [{ texto: valor, resaltado: false }];
+    }
+    const caracteres = Array.from(valor);
+    let normalizado = '';
+    const mapa: number[] = [];
+    for (let i = 0; i < caracteres.length; i++) {
+      const limpio = this.normalizarTexto(caracteres[i]);
+      for (let j = 0; j < limpio.length; j++) {
+        normalizado += limpio[j];
+        mapa.push(i);
+      }
+    }
+    const segmentos: SegmentoTexto[] = [];
+    let cursor = 0;
+    let inicio = normalizado.indexOf(aguja);
+    while (inicio !== -1) {
+      const fin = inicio + aguja.length - 1;
+      const origInicio = mapa[inicio];
+      const origFin = mapa[fin] + 1;
+      if (origInicio > cursor) {
+        segmentos.push({ texto: caracteres.slice(cursor, origInicio).join(''), resaltado: false });
+      }
+      if (origFin > Math.max(cursor, origInicio)) {
+        segmentos.push({ texto: caracteres.slice(Math.max(cursor, origInicio), origFin).join(''), resaltado: true });
+        cursor = origFin;
+      }
+      inicio = normalizado.indexOf(aguja, fin + 1);
+    }
+    if (cursor < caracteres.length) {
+      segmentos.push({ texto: caracteres.slice(cursor).join(''), resaltado: false });
+    }
+    return segmentos.length > 0 ? segmentos : [{ texto: valor, resaltado: false }];
+  }
+
+  private normalizarTexto(texto: string): string {
+    return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
   }
 
   esOperativo(metodo: MetodoPagoAdministracion): boolean {
