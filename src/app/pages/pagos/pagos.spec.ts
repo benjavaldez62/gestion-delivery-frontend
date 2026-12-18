@@ -69,6 +69,10 @@ describe('Pagos', () => {
     expect(texto).toContain('Ana López');
     expect(texto).toContain('(351) 123-4567');
     expect(texto).toContain('Cliente #3');
+    const encabezados = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.payments-table thead th')).map(th => th.textContent?.trim());
+    expect(encabezados.slice(0, 4)).toEqual(['Pedido', 'Pago', 'Cliente', 'Usuario']);
+    expect(texto).toContain('web_351');
+    expect(texto).toContain('Sin usuario');
     expect(texto).toContain('$ 100,25');
     expect(texto).toContain('$ 300,75');
     expect(texto).not.toContain('America/Argentina/Buenos_Aires');
@@ -114,17 +118,39 @@ describe('Pagos', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('No hay pagos para los filtros');
   });
 
-  it('permite buscar un teléfono desde el formulario', () => {
+  it('permite buscar un identificador desde el formulario', () => {
     const pagina = fixture.nativeElement as HTMLElement;
     const input = pagina.querySelector('#filtro-busqueda') as HTMLInputElement;
-    input.value = '3511234567';
+    input.value = '123';
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
     (pagina.querySelector('.filters-form') as HTMLFormElement).dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    http.expectOne(req => req.url === `${apiUrl}/pagos` && req.params.get('busqueda') === '3511234567')
+    http.expectOne(req => req.url === `${apiUrl}/pagos` && req.params.get('busqueda') === '123')
       .flush({ pagos: [] });
     fixture.detectChanges();
     expect(pagina.textContent).toContain('No hay pagos para los filtros seleccionados.');
+  });
+
+  it('resalta el id de pedido exacto y el texto buscado sin depender de tildes', () => {
+    const pagina = fixture.nativeElement as HTMLElement;
+    component.busqueda = 'lopez';
+    fixture.detectChanges();
+    expect(pagina.querySelectorAll('mark.search-highlight').length).toBe(0);
+
+    component.buscar();
+    http.expectOne(req => req.url === `${apiUrl}/pagos` && req.params.get('busqueda') === 'lopez')
+      .flush({ pagos: [component.pagos[0]] });
+    fixture.detectChanges();
+    const marcasTexto = Array.from(pagina.querySelectorAll('mark.search-highlight')).map(el => el.textContent);
+    expect(marcasTexto).toEqual(['López']);
+
+    component.busqueda = '8';
+    component.buscar();
+    http.expectOne(req => req.url === `${apiUrl}/pagos` && req.params.get('busqueda') === '8')
+      .flush({ pagos: [component.pagos[0]] });
+    fixture.detectChanges();
+    const marcasNumero = Array.from(pagina.querySelectorAll('mark.search-highlight')).map(el => el.textContent);
+    expect(marcasNumero).toEqual(['8']);
   });
 
   it('informa errores al consultar los pagos', () => {
